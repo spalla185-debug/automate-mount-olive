@@ -1,10 +1,12 @@
 // Core logic for POST /api/consult. Kept framework-free (Web Request/Response)
 // so it runs on Vercel's Node.js runtime and can be tested locally with plain Node.
 
+export const CONTACT_METHODS = ['Phone call', 'Google Meet'];
+
 export const BUSINESS_TYPES = ['Real Estate', 'Contracting', 'Law', 'Healthcare/Dental', 'Salon/Beauty', 'Restaurant', 'Home Services', 'Retail', 'Other'];
 
 const MAX_BODY_BYTES = 10 * 1024;
-const LIMITS = { name: 100, email: 254, business_type_other: 100, pain_point: 2000 };
+const LIMITS = { name: 100, email: 254, business_type_other: 100, pain_point: 2000, phone: 25 };
 const MIN_FILL_MS = 1500; // faster than a human can fill the form
 const UPSTREAM_TIMEOUT_MS = 10_000;
 
@@ -70,6 +72,10 @@ export function validate(input) {
   const business_type_other = business_type === 'Other' ? str(input.business_type_other).trim() : '';
   // Forwarded exactly as typed: no trimming, collapsing or escaping.
   const pain_point = str(input.pain_point);
+  // How the visitor wants the consult held. Missing is allowed so a page loaded
+  // before this field existed still gets through; it is forwarded as "".
+  const contact_method = str(input.contact_method).trim();
+  const phone = str(input.phone).trim();
 
   if (!name) errors.name = 'Please enter your name.';
   else if (name.length > LIMITS.name) errors.name = `Name must be ${LIMITS.name} characters or fewer.`;
@@ -84,7 +90,13 @@ export function validate(input) {
   if (!pain_point.trim()) errors.pain_point = "Please tell us what's eating your time.";
   else if (pain_point.length > LIMITS.pain_point) errors.pain_point = `Please keep this under ${LIMITS.pain_point} characters.`;
 
-  return { errors, data: { name, email, business_type, business_type_other, pain_point } };
+  if (contact_method && !CONTACT_METHODS.includes(contact_method)) errors.contact_method = 'Please choose a phone call or a video call.';
+
+  const digits = phone.replace(/\D/g, '');
+  if (contact_method === 'Phone call' && !phone) errors.phone = 'Please add the best number to call you on.';
+  else if (phone && (phone.length > LIMITS.phone || digits.length < 10 || digits.length > 15 || !/^[\d\s().+\-]+$/.test(phone))) errors.phone = 'Please enter a valid phone number.';
+
+  return { errors, data: { name, email, business_type, business_type_other, pain_point, contact_method, phone } };
 }
 
 export async function handleConsult(request, { fetchImpl = fetch, now = Date.now() } = {}) {
@@ -128,7 +140,7 @@ export async function handleConsult(request, { fetchImpl = fetch, now = Date.now
     return json(429, { ok: false, error: 'Too many requests. Please wait a few minutes and try again.' }, { 'retry-after': '600' });
   }
 
-  const fingerprint = JSON.stringify([data.email.toLowerCase(), data.business_type, data.business_type_other, data.pain_point]);
+  const fingerprint = JSON.stringify([data.email.toLowerCase(), data.business_type, data.business_type_other, data.pain_point, data.contact_method, data.phone]);
   if (isDuplicate(fingerprint, now)) {
     // Same request already forwarded moments ago; don't create a second lead.
     return json(200, { ok: true, duplicate: true });

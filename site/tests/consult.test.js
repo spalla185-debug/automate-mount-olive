@@ -38,7 +38,7 @@ const valid = (over = {}) => ({
   ...over,
 });
 
-test('forwards exactly the six fields and preserves pain_point verbatim', async () => {
+test('forwards exactly the eight fields and preserves pain_point verbatim', async () => {
   const f = mockFetch();
   const input = valid();
   const res = await handleConsult(req(input), { fetchImpl: f });
@@ -52,6 +52,8 @@ test('forwards exactly the six fields and preserves pain_point verbatim', async 
     business_type: 'Real Estate',
     business_type_other: '',
     pain_point: input.pain_point,
+    contact_method: '',
+    phone: '',
     company_website: '',
   });
 });
@@ -169,4 +171,29 @@ test('missing webhook env var returns 500 without leaking config', async () => {
   } finally {
     process.env.N8N_CONSULT_WEBHOOK_URL = WEBHOOK;
   }
+});
+
+test('phone call requests need a phone number', async () => {
+  const f = mockFetch();
+  const res = await handleConsult(req(valid({ contact_method: 'Phone call', phone: '' })), { fetchImpl: f });
+  assert.equal(res.status, 422);
+  assert.ok((await res.json()).fields.phone);
+  assert.equal(f.calls.length, 0);
+});
+
+test('forwards the meeting type and phone number', async () => {
+  const f = mockFetch();
+  const res = await handleConsult(req(valid({ contact_method: 'Phone call', phone: ' (973) 555-0123 ' })), { fetchImpl: f });
+  assert.equal(res.status, 200);
+  assert.equal(f.calls[0].body.contact_method, 'Phone call');
+  assert.equal(f.calls[0].body.phone, '(973) 555-0123');
+});
+
+test('video call needs no phone, but a bad phone is still rejected', async () => {
+  const ok = await handleConsult(req(valid({ contact_method: 'Google Meet' })), { fetchImpl: mockFetch() });
+  assert.equal(ok.status, 200);
+  const bad = await handleConsult(req(valid({ contact_method: 'Google Meet', phone: '12345' })), { fetchImpl: mockFetch() });
+  assert.equal(bad.status, 422);
+  const weird = await handleConsult(req(valid({ contact_method: 'Carrier pigeon' })), { fetchImpl: mockFetch() });
+  assert.equal(weird.status, 422);
 });

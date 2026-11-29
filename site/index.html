@@ -306,6 +306,7 @@ a:hover { color: #d97757; }
         <div style="display:flex;flex-direction:column;gap:4px;">
           <span style="font-family:var(--font-head);font-weight:600;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#a24f33;">Fastest way &#183; Book instantly</span>
           <span style="font-family:var(--font-head);font-weight:600;font-size:clamp(20px,2.2vw,26px);color:var(--text);">Pick a time for your free consult</span>
+          <span style="font-family:var(--font-body);font-size:14.5px;line-height:1.5;color:var(--ink-soft);max-width:46ch;">Rather talk by phone? Use the short form and pick &ldquo;Phone call,&rdquo; and we&rsquo;ll call you.</span>
         </div>
         <a href="https://calendly.com/spalla185/30min" target="_blank" rel="noopener" style="background:var(--accent);color:#fff;text-decoration:none;padding:14px 24px;border-radius:var(--radius-pill);font-family:var(--font-head);font-weight:600;font-size:15px;box-shadow:0 8px 22px rgba(217,119,87,0.28);transition:background .2s, transform .2s;" style-hover="background:var(--accent-hover);transform:translateY(-2px);">Open full calendar &#8599;</a>
       </div>
@@ -316,13 +317,16 @@ a:hover { color: #d97757; }
         <span style="width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:600;font-size:20px;">&#10003;</span>
         <h3 style="font-family:var(--font-head);font-weight:600;font-size:22px;margin:8px 0 0;">Thanks, we'll be in touch.</h3>
         <p style="font-family:var(--font-body);font-size:15px;line-height:1.6;color:var(--ink-soft);margin:0;">Check your inbox. Our system already sent your confirmation and a link to pick a time, the same automation we build for clients.</p>
+        <sc-if value="{{ thanksNote }}" hint-placeholder-val="{{ false }}">
+          <p style="font-family:var(--font-body);font-size:15px;line-height:1.6;color:var(--text);margin:0;">{{ thanksNote }}</p>
+        </sc-if>
       </div>
     </sc-if>
     <sc-if value="{{ notSubmitted }}" hint-placeholder-val="{{ true }}">
       <form class="amo-form" data-reveal="100" onSubmit="{{ handleSubmit }}" aria-busy="{{ submittingAttr }}" style="flex:1 1 340px;min-width:min(100%,300px);border:1px solid var(--border);border-radius:var(--radius-card);padding:clamp(28px,4vw,40px);display:flex;flex-direction:column;gap:18px;box-shadow:0 18px 40px rgba(20,20,19,0.06);">
         <div style="display:flex;flex-direction:column;gap:4px;">
-          <span style="font-family:var(--font-head);font-weight:600;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-softer);">Or send us a note</span>
-          <span style="font-family:var(--font-head);font-weight:600;font-size:20px;color:var(--text);">Not ready to pick a time?</span>
+          <span style="font-family:var(--font-head);font-weight:600;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-softer);">Or send us a note &#183; Takes 30 seconds</span>
+          <span style="font-family:var(--font-head);font-weight:600;font-size:20px;color:var(--text);">Prefer a phone call, or not ready to pick a time?</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;">
           <div style="display:flex;flex-direction:column;gap:6px;">
@@ -354,6 +358,17 @@ a:hover { color: #d97757; }
             <input id="consult-business-type-other" name="business_type_other" type="text" required="{{ true }}" maxLength="100" placeholder="e.g. Auto repair, tutoring, pet grooming" style="border:1px solid var(--border-strong);border-radius:var(--radius-input);padding:12px 14px;font-family:var(--font-body);font-size:15px;background:var(--bg);color:var(--text);transition:border-color .2s, box-shadow .2s;" style-focus="outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(217,119,87,0.15);" />
           </div>
         </sc-if>
+        <fieldset style="border:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;">
+          <legend style="font-family:var(--font-head);font-weight:500;font-size:13px;color:var(--ink-soft);padding:0;margin:0 0 8px;">How should we meet?</legend>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <label style="display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);font-family:var(--font-head);font-weight:500;font-size:14.5px;color:var(--text);cursor:pointer;min-height:44px;"><input type="radio" name="contact_method" value="Phone call" required="{{ true }}" onChange="{{ handleMethodChange }}" style="accent-color:#d97757;margin:0;" />Phone call</label>
+            <label style="display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);font-family:var(--font-head);font-weight:500;font-size:14.5px;color:var(--text);cursor:pointer;min-height:44px;"><input type="radio" name="contact_method" value="Google Meet" onChange="{{ handleMethodChange }}" style="accent-color:#d97757;margin:0;" />Video call (Google Meet)</label>
+          </div>
+        </fieldset>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <label for="consult-phone" style="font-family:var(--font-head);font-weight:500;font-size:13px;color:var(--ink-soft);">{{ phoneLabel }}</label>
+          <input id="consult-phone" name="phone" type="tel" required="{{ phoneRequired }}" maxLength="25" autoComplete="tel" inputMode="tel" placeholder="(973) 555-0123" style="border:1px solid var(--border-strong);border-radius:var(--radius-input);padding:12px 14px;font-family:var(--font-body);font-size:15px;background:var(--bg);color:var(--text);transition:border-color .2s, box-shadow .2s;" style-focus="outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(217,119,87,0.15);" />
+        </div>
         <div style="display:flex;flex-direction:column;gap:6px;">
           <label for="consult-pain-point" style="font-family:var(--font-head);font-weight:500;font-size:13px;color:var(--ink-soft);">What's eating your time?</label>
           <textarea id="consult-pain-point" name="pain_point" required="{{ true }}" maxLength="2000" rows="3" placeholder="e.g. following up with leads, scheduling appointments, client intake..." style="border:1px solid var(--border-strong);border-radius:var(--radius-input);padding:12px 14px;font-family:var(--font-body);font-size:15px;background:var(--bg);color:var(--text);resize:vertical;" style-focus="outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(217,119,87,0.15);"></textarea>
@@ -499,7 +514,7 @@ a:hover { color: #d97757; }
   &quot;faqAllowMultipleOpen&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: false, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;FAQ&quot;}
 }">
 class Component extends DCLogic {
-  state = { openFaqs: [0], submitted: false, submitting: false, submitError: '', tick: 0, vertical: 0, panelFlip: false, legal: null, otherType: false };
+  state = { openFaqs: [0], submitted: false, submitting: false, submitError: '', tick: 0, vertical: 0, panelFlip: false, legal: null, otherType: false, contactMethod: '' };
   formStartedAt = Date.now();
 
   onDocClick = (e) => {
@@ -572,6 +587,8 @@ class Component extends DCLogic {
 
   handleTypeChange = (e) => { this.setState({ otherType: e.target.value === 'Other' }); };
 
+  handleMethodChange = (e) => { this.setState({ contactMethod: e.target.value }); };
+
   handleSubmit = async (e) => {
     e.preventDefault();
     // Guard against double clicks / Enter spam before React re-renders the disabled button.
@@ -584,6 +601,8 @@ class Component extends DCLogic {
       business_type: field('business_type'),
       business_type_other: field('business_type') === 'Other' ? field('business_type_other').trim() : '',
       pain_point: field('pain_point'),
+      contact_method: field('contact_method'),
+      phone: field('phone').trim(),
       company_website: field('company_website'),
       elapsed_ms: Date.now() - this.formStartedAt,
     };
@@ -728,6 +747,10 @@ class Component extends DCLogic {
       notSubmitted: !this.state.submitted,
       handleSubmit: this.handleSubmit,
       handleTypeChange: this.handleTypeChange,
+      handleMethodChange: this.handleMethodChange,
+      phoneRequired: this.state.contactMethod === 'Phone call',
+      phoneLabel: this.state.contactMethod === 'Phone call' ? 'Best number to call' : 'Phone (optional)',
+      thanksNote: this.state.contactMethod === 'Phone call' ? 'You asked for a phone call, so we\u2019ll call you at the number you gave.' : '',
       showOtherType: this.state.otherType,
       submitting: this.state.submitting,
       submittingAttr: this.state.submitting ? 'true' : 'false',
