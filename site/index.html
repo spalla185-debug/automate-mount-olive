@@ -641,6 +641,19 @@ class Component extends DCLogic {
     }
     document.addEventListener('click', this.onDocClick);
     setTimeout(() => this.setupReveal(), 50);
+    // Links from other pages (e.g. /real-estate -> /#contact) arrive before this
+    // page has rendered, so the browser can't jump to the section. Do it here.
+    const hash = (window.location.hash || '').slice(1);
+    if (hash && hash !== 'privacy' && hash !== 'terms') {
+      setTimeout(() => {
+        const el = document.getElementById(hash);
+        if (!el) return;
+        const header = document.querySelector('header');
+        const off = (header && getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0) + 8;
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: 'auto' });
+        el.querySelectorAll && el.querySelectorAll('[data-reveal]').forEach((r) => { r.style.opacity = '1'; r.style.transform = 'none'; });
+      }, 120);
+    }
   }
   componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.revealFallback); document.removeEventListener('click', this.onDocClick); this.io && this.io.disconnect(); }
 
