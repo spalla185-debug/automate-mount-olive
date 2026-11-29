@@ -27,7 +27,7 @@ Only the "Not ready to pick a time?" form:
 
 | Case | Response | Forwarded to n8n? |
 |---|---|---|
-| Valid submission | `200 {"ok":true}` | Yes: exactly `name, email, business_type, business_type_other, pain_point, company_website:""` |
+| Valid submission | `200 {"ok":true}` | Yes: exactly `name, email, business_type, business_type_other, pain_point, contact_method, phone, company_website:""` |
 | Honeypot filled, or submitted under 1.5 s after page load | `200 {"ok":true}` (silent) | No |
 | Missing or invalid field | `422` with a message | No |
 | Same email + type + message within 10 min | `200 {"ok":true,"duplicate":true}` | No (already sent) |
@@ -37,6 +37,8 @@ Only the "Not ready to pick a time?" form:
 | n8n error or timeout (10 s) | `502` | Attempted (can be retried) |
 | `N8N_CONSULT_WEBHOOK_URL` not set | `500` | No |
 | Any method except POST | `405` | No |
+
+`contact_method` is `Phone call`, `Google Meet`, or `""` (a page loaded before the field existed). `phone` is required when `contact_method` is `Phone call`, optional otherwise, and must have 10 to 15 digits. Map both into the n8n workflow (Google Sheet columns and the team alert) so phone-call requests get a call.
 
 `pain_point` is forwarded exactly as typed: no trimming, escaping, or collapsing. `name`, `email`, and `business_type_other` are trimmed. `business_type_other` is required when `business_type` is `Other` (max 100 characters) and is sent as `""` otherwise.
 
